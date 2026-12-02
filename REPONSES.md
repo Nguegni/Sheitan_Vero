@@ -1,0 +1,24 @@
+# Réponses aux questions de cours — SpamGuard
+
+## Étape 1 — Évaluation du modèle ML
+
+### 1. Exactitude d'un modèle naïf qui répond toujours `ham` et limite de l'exactitude seule
+- Sur les 5 574 messages du dataset (`SMSSpamCollection`), **86,6 %** sont des messages légitimes (`ham`) et **13,4 %** sont des spams (`spam`) — dans le jeu de test (1 115 messages), cela correspond à 966 `ham` et 149 `spam` (soit `966 / 1115 = 86,6 %`).
+- Un « modèle » trivial qui répondrait toujours `ham` obtiendrait donc une exactitude d'environ **86,6 %**, sans jamais détecter une seule arnaque (`rappel_spam = 0 %`).
+- **Pourquoi l'exactitude est trompeuse** : lorsque les classes sont déséquilibrées, l'exactitude est dominée par la classe majoritaire (`ham`) et masque complètement l'incapacité du modèle à détecter la classe minoritaire (`spam`), qui est pourtant l'objectif principal de l'application.
+
+### 2. Faux positif vs Faux négatif pour un filtre anti-arnaque & métrique prioritaire
+- **Faux positif (FP)** : un message légitime (`ham`) est classé comme `spam` (l'utilisateur reçoit une alerte inutile ou risque d'ignorer un vrai SMS important ; Naive Bayes : 1 FP, Régression logistique : 9 FP).
+- **Faux négatif (FN)** : une vraie arnaque (`spam`) est classée comme `ham` (le message passe le filtre sans avertissement et l'utilisateur risque de se faire escroquer ; Naive Bayes : 13 FN, Régression logistique : 10 FN).
+- Dans un contexte de sécurité anti-arnaque, le **faux négatif** est généralement l'erreur la plus grave car elle expose directement l'utilisateur à une fraude financière ou au vol d'informations (ex. code PIN / Mobile Money).
+- **Métrique à surveiller en priorité** : le **rappel sur la classe `spam`** (*recall*), car il mesure la proportion de vrais spams effectivement attrapés (`VP / (VP + FN)`), tout en gardant un œil sur la **précision `spam`** via le **score F1** pour éviter de bloquer trop de messages légitimes. *(Note : ici, Naive Bayes obtient un meilleur F1 de 0,951 grâce à une précision de 0,993, tandis que la Régression logistique obtient un meilleur rappel de 0,933 contre 0,913.)*
+
+---
+
+## Étape 4 — Test d'un SMS d'arnaque en français
+*(À compléter après le test dans l'application Android à l'étape 4.)*
+
+---
+
+## Étape 5 — Persistance de l'historique
+*(À compléter après l'implémentation de `HistoriqueActivity` à l'étape 5.)*
