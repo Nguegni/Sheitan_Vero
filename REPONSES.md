@@ -21,4 +21,6 @@
 ---
 
 ## Étape 5 — Persistance de l'historique
-*(À compléter après l'implémentation de `HistoriqueActivity` à l'étape 5.)*
+- **Ce que devient l'historique après fermeture complète de l'application** : lorsque l'application est fermée complètement (processus arrêté) puis rouverte, l'historique est **entièrement effacé** (l'écran affiche « Aucune analyse »).
+- **Pourquoi** : dans `AnalyseRepository`, l'historique est stocké uniquement en **mémoire vive (RAM)** dans un `MutableLiveData<List<Analyse>>` initialisé avec `new ArrayList<>()`. Dès que le processus Android est détruit, le singleton `AnalyseRepository` et sa liste en mémoire disparaissent.
+- **Comment le conserver** : il faut utiliser une **persistance locale** sur le stockage du téléphone, par exemple une base de données locale **SQLite avec Room** (comme dans le TP « Carnet de Personnes », avec une `@Entity` `AnalyseEntity`, un `@Dao` et une `RoomDatabase`) ou un stockage local sérialisé (ex. fichier JSON / `SharedPreferences` / DataStore), afin de recharger les analyses au démarrage de l'application.
