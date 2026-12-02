@@ -43,4 +43,4 @@ https://doi.org/10.24432/C5CC84 — licence CC BY 4.0.
 ## Auteurs
 
 - Nguegni (Étudiant A)
-- Binôme (Étudiant B)
+- Tangatai (Étudiant B)
