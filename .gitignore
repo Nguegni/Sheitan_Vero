@@ -1,0 +1,20 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# IDE et système
+.idea/
+.vscode/
+.DS_Store
+
+# Android / Gradle
+android/.gradle/
+android/local.properties
+android/captures/
+android/.cxx/
+android/.externalNativeBuild/
+android/**/build/
+android/*.iml
+android/.idea/
