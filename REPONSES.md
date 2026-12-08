@@ -16,7 +16,11 @@
 ---
 
 ## Étape 4 — Test d'un SMS d'arnaque en français
-*(À compléter après le test dans l'application Android à l'étape 4.)*
+- **Constat** : le modèle (`Naive Bayes` entraîné sur `SMSSpamCollection`, un dataset 100 % en anglais) **détecte mal les arnaques rédigées uniquement en français**.
+- **Tests observés sur le modèle déployé** :
+  - Un SMS d'arnaque purement en français comme *« Vous avez reçu un transfert par erreur sur votre compte, merci de renvoyer la somme au 690123456. »* obtient seulement **9,5 %** de probabilité de spam (`label: "ham"`, **faux négatif**), et *« Bravo ! Votre numéro a été tiré au sort pour recevoir un colis gratuit, cliquez sur ce lien pour confirmer votre adresse. »* obtient **40,8 %** (`label: "ham"`, **faux négatif**).
+  - En revanche, un SMS en français qui emprunte des mots anglais présents dans le dataset (*« URGENT »*, *« Mobile »*, *« PIN »*), comme *« URGENT : Votre compte Mobile Money est bloqué. Envoyez votre code PIN au 690000000 pour le débloquer. »*, est classé `spam` (**94,1 %**) uniquement grâce à ces quelques mots communs.
+- **Explication et piste d'amélioration** : le vectoriseur `TfidfVectorizer` apprend un vocabulaire issu uniquement de SMS anglais ; les mots français absents du vocabulaire d'entraînement sont ignorés lors de la prédiction. Pour rendre l'application fiable en français, il faudrait constituer ou traduire un jeu d'entraînement bilingue (français + anglais) incluant des arnaques locales (Mobile Money, faux gains, colis).
 
 ---
 
