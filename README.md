@@ -26,8 +26,8 @@ Ouvrir `android/` dans Android Studio, démarrer un émulateur, Run.
 
 | Modèle | Exactitude | Précision spam | Rappel spam | F1 spam |
 |---|---|---|---|---|
-| Naive Bayes | ... | ... | ... | ... |
-| Régression logistique | ... | ... | ... | ... |
+| Naive Bayes *(retenu)* | 0.987 | 0.993 | 0.913 | 0.951 |
+| Régression logistique | 0.983 | 0.939 | 0.933 | 0.936 |
 
 ## Captures
 
@@ -43,4 +43,4 @@ https://doi.org/10.24432/C5CC84 — licence CC BY 4.0.
 ## Auteurs
 
 - Nguegni (Étudiant A)
-- Binôme (Étudiant B)
+- Tangatai (Étudiant B)
