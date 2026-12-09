@@ -12,7 +12,6 @@ import com.supptic.spamguard.model.EtatServeur;
 import com.supptic.spamguard.model.InfosModele;
 import com.supptic.spamguard.model.ReponseAnalyse;
 import com.supptic.spamguard.model.RequeteAnalyse;
-import com.supptic.spamguard.network.ApiService;
 import com.supptic.spamguard.network.RetrofitClient;
 
 import java.util.ArrayList;
@@ -26,7 +25,6 @@ public class AnalyseRepository {
 
     private static AnalyseRepository instance;
 
-    private final ApiService api = RetrofitClient.getApi();
     private final MutableLiveData<List<Analyse>> historique =
             new MutableLiveData<>(new ArrayList<>());
 
@@ -38,7 +36,7 @@ public class AnalyseRepository {
     public LiveData<List<Analyse>> getHistorique() { return historique; }
 
     public void analyser(String texte, Rappel<ReponseAnalyse> rappel) {
-        executer(api.analyser(new RequeteAnalyse(texte)), resultat -> {
+        executer(RetrofitClient.getApi().analyser(new RequeteAnalyse(texte)), resultat -> {
             if (resultat.etat == Resultat.Etat.SUCCES) {
                 // Nouvelle liste (la plus récente en premier) pour que DiffUtil voie le changement
                 List<Analyse> liste = new ArrayList<>(historique.getValue());
@@ -50,11 +48,11 @@ public class AnalyseRepository {
     }
 
     public void infosModele(Rappel<InfosModele> rappel) {
-        executer(api.infosModele(), rappel);
+        executer(RetrofitClient.getApi().infosModele(), rappel);
     }
 
     public void verifierServeur(Rappel<EtatServeur> rappel) {
-        executer(api.sante(), rappel);
+        executer(RetrofitClient.getApi().sante(), rappel);
     }
 
     public void viderHistorique() {

@@ -21,11 +21,13 @@ import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.chip.Chip;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputLayout;
 import com.supptic.spamguard.R;
 import com.supptic.spamguard.model.ReponseAnalyse;
+import com.supptic.spamguard.network.RetrofitClient;
 import com.supptic.spamguard.viewmodel.AnalyseViewModel;
 
 public class MainActivity extends AppCompatActivity {
@@ -60,6 +62,9 @@ public class MainActivity extends AppCompatActivity {
                 return true;
             } else if (id == R.id.action_modele) {
                 startActivity(new Intent(this, ModeleActivity.class));
+                return true;
+            } else if (id == R.id.action_source_api) {
+                choisirSourceApi();
                 return true;
             }
             return false;
@@ -201,6 +206,27 @@ public class MainActivity extends AppCompatActivity {
             Snackbar.make(findViewById(R.id.racine), R.string.presse_papiers_vide,
                     Snackbar.LENGTH_SHORT).show();
         }
+    }
+
+    private void choisirSourceApi() {
+        String[] libelles = {
+                getString(R.string.source_serveur),
+                getString(R.string.source_local)
+        };
+        String[] urls = {RetrofitClient.URL_SERVEUR, RetrofitClient.URL_LOCAL};
+        int selection = RetrofitClient.URL_LOCAL.equals(RetrofitClient.getBaseUrl()) ? 1 : 0;
+
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.dialog_source_titre)
+                .setSingleChoiceItems(libelles, selection, (dialog, which) -> {
+                    RetrofitClient.setBaseUrl(urls[which]);
+                    viewModel.verifierServeur();
+                    Snackbar.make(findViewById(R.id.racine), libelles[which], Snackbar.LENGTH_SHORT)
+                            .show();
+                    dialog.dismiss();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
     private void cacherClavier() {

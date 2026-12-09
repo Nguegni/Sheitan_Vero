@@ -8,8 +8,22 @@ import retrofit2.converter.gson.GsonConverterFactory;
 
 public class RetrofitClient {
 
-    private static final String BASE_URL = "https://spamguard.sikapal.org/";
+    public static final String URL_SERVEUR = "https://spamguard.sikapal.org/";
+    public static final String URL_LOCAL = "http://10.0.2.2:8000/";
+
+    private static String baseUrl = URL_SERVEUR;
     private static ApiService api;
+
+    public static synchronized void setBaseUrl(String nouvelleUrl) {
+        if (nouvelleUrl != null && !nouvelleUrl.equals(baseUrl)) {
+            baseUrl = nouvelleUrl;
+            api = null;
+        }
+    }
+
+    public static synchronized String getBaseUrl() {
+        return baseUrl;
+    }
 
     public static synchronized ApiService getApi() {
         if (api == null) {
@@ -18,7 +32,7 @@ public class RetrofitClient {
                     .readTimeout(10, TimeUnit.SECONDS)
                     .build();
             api = new Retrofit.Builder()
-                    .baseUrl(BASE_URL)
+                    .baseUrl(baseUrl)
                     .client(client)
                     .addConverterFactory(GsonConverterFactory.create())
                     .build()
