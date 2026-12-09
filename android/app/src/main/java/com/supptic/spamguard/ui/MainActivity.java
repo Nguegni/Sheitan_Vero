@@ -5,6 +5,7 @@ import android.content.ClipboardManager;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.ImageView;
@@ -19,6 +20,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.chip.Chip;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputLayout;
@@ -33,6 +35,9 @@ public class MainActivity extends AppCompatActivity {
     private MaterialButton btnAnalyser;
     private LinearProgressIndicator progress;
     private MaterialCardView cardResultat;
+    private Chip chipServeur;
+    private TextView tvTempsReponse;
+    private long debutAnalyseMs;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -43,6 +48,8 @@ public class MainActivity extends AppCompatActivity {
         btnAnalyser = findViewById(R.id.btnAnalyser);
         progress = findViewById(R.id.progress);
         cardResultat = findViewById(R.id.cardResultat);
+        chipServeur = findViewById(R.id.chipServeur);
+        tvTempsReponse = findViewById(R.id.tvTempsReponse);
 
         // Menu de la barre (entrées ajoutées aux étapes 5 et 6)
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
@@ -69,6 +76,31 @@ public class MainActivity extends AppCompatActivity {
 
         // ViewModel
         viewModel = new ViewModelProvider(this).get(AnalyseViewModel.class);
+        chipServeur.setOnClickListener(v -> viewModel.verifierServeur());
+        viewModel.getServeur().observe(this, resultat -> {
+            int couleur;
+            switch (resultat.etat) {
+                case CHARGEMENT:
+                    chipServeur.setText(R.string.serveur_verification);
+                    couleur = ContextCompat.getColor(this, R.color.on_primary_20);
+                    break;
+                case SUCCES:
+                    if (resultat.donnees != null && "ok".equals(resultat.donnees.getStatut())) {
+                        chipServeur.setText(R.string.serveur_en_ligne);
+                        couleur = ContextCompat.getColor(this, R.color.safe);
+                    } else {
+                        chipServeur.setText(R.string.serveur_hors_ligne);
+                        couleur = ContextCompat.getColor(this, R.color.danger);
+                    }
+                    break;
+                default:
+                    chipServeur.setText(R.string.serveur_hors_ligne);
+                    couleur = ContextCompat.getColor(this, R.color.danger);
+                    break;
+            }
+            chipServeur.setChipBackgroundColor(ColorStateList.valueOf(couleur));
+        });
+
         viewModel.getAnalyse().observe(this, resultat -> {
             switch (resultat.etat) {
                 case CHARGEMENT:
@@ -78,11 +110,18 @@ public class MainActivity extends AppCompatActivity {
                 case SUCCES:
                     progress.setVisibility(View.GONE);
                     btnAnalyser.setEnabled(true);
+                    if (debutAnalyseMs > 0) {
+                        long duree = SystemClock.elapsedRealtime() - debutAnalyseMs;
+                        debutAnalyseMs = 0;
+                        tvTempsReponse.setText(getString(R.string.temps_reponse_format, duree));
+                        tvTempsReponse.setVisibility(View.VISIBLE);
+                    }
                     afficherResultat(resultat.donnees);
                     break;
                 case ERREUR:
                     progress.setVisibility(View.GONE);
                     btnAnalyser.setEnabled(true);
+                    debutAnalyseMs = 0;
                     Snackbar.make(findViewById(R.id.racine), resultat.message,
                                     Snackbar.LENGTH_LONG)
                             .setAction(R.string.reessayer, v -> lancerAnalyse())
@@ -94,6 +133,12 @@ public class MainActivity extends AppCompatActivity {
         btnAnalyser.setOnClickListener(v -> lancerAnalyse());
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        viewModel.verifierServeur();
+    }
+
     private void lancerAnalyse() {
         String texte = tilMessage.getEditText().getText().toString().trim();
         if (texte.isEmpty()) {
@@ -102,6 +147,7 @@ public class MainActivity extends AppCompatActivity {
         }
         tilMessage.setError(null);
         cacherClavier();
+        debutAnalyseMs = SystemClock.elapsedRealtime();
         viewModel.analyser(texte);
     }
 
